@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Reporte de Ocupación - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Reporte de Ocupación</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('reporte.dashboard') }}">Reportes</a></li>
+                    <li class="breadcrumb-item active">Ocupación</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Fecha Inicio</label>
+                <input type="date" class="form-control" name="fecha_inicio" value="{{ fecha_inicio }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Fecha Fin</label>
+                <input type="date" class="form-control" name="fecha_fin" value="{{ fecha_fin }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-filter"></i> Aplicar Filtro
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Reservaciones</h6>
+                <h2 class="text-primary">{{ total_reservaciones }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card success h-100">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Ingresos Totales</h6>
+                <h2 class="text-success">${{ "%.2f"|format(total_ingresos) }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Ocupación por Tipo -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-bar-chart me-2"></i>Ocupación por Tipo de Habitación
+    </div>
+    <div class="card-body">
+        {% if ocupacion_por_tipo %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Tipo de Habitación</th>
+                        <th>Precio Base</th>
+                        <th class="text-center">Reservaciones</th>
+                        <th class="text-end">Ingresos</th>
+                        <th class="text-end">% del Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in ocupacion_por_tipo %}
+                    <tr>
+                        <td><strong>{{ item.NombreTipo }}</strong></td>
+                        <td>${{ "%.2f"|format(item.PrecioBase) }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-primary">{{ item.total_reservaciones }}</span>
+                        </td>
+                        <td class="text-end">${{ "%.2f"|format(item.ingresos_habitacion or 0) }}</td>
+                        <td class="text-end">
+                            {% set porcentaje = (item.ingresos_habitacion or 0) / total_ingresos * 100 if total_ingresos > 0 else 0 %}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar" style="width: {{ porcentaje }}%;">
+                                    {{ "%.1f"|format(porcentaje) }}%
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-light">
+                        <th>TOTAL</th>
+                        <th></th>
+                        <th class="text-center">{{ total_reservaciones }}</th>
+                        <th class="text-end">${{ "%.2f"|format(total_ingresos) }}</th>
+                        <th class="text-end">100%</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No hay datos para el período seleccionado</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

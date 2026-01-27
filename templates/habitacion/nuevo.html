@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Habitación - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Nueva Habitación</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('habitacion.lista') }}">Habitaciones</a></li>
+                    <li class="breadcrumb-item active">Nueva</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-door-open me-2"></i>Datos de la Habitación
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('habitacion.nuevo') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="numero" class="form-label">Número de Habitación <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="numero" name="numero" required maxlength="10" placeholder="Ej: 101, 201A">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="piso" class="form-label">Piso <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="piso" name="piso" required min="1" max="50">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="tipo_habitacion" class="form-label">Tipo de Habitación <span class="text-danger">*</span></label>
+                            <select class="form-select" id="tipo_habitacion" name="tipo_habitacion" required>
+                                <option value="">Seleccione...</option>
+                                {% for tipo in tipos %}
+                                <option value="{{ tipo.TipoHabitacionID }}">
+                                    {{ tipo.NombreTipo }} - {{ tipo.precio_formateado }}/noche (Cap. {{ tipo.CapacidadMaxima }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="estado" class="form-label">Estado Inicial</label>
+                            <select class="form-select" id="estado" name="estado">
+                                {% for estado in estados %}
+                                <option value="{{ estado }}" {% if estado == 'Disponible' %}selected{% endif %}>{{ estado }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="vista" class="form-label">Vista</label>
+                        <input type="text" class="form-control" id="vista" name="vista" maxlength="100" placeholder="Ej: Mar, Jardín, Ciudad, Piscina">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notas" class="form-label">Notas</label>
+                        <textarea class="form-control" id="notas" name="notas" rows="3" maxlength="500" placeholder="Características especiales, observaciones..."></textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('habitacion.lista') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Guardar Habitación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

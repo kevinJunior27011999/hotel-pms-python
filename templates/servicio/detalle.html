@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ servicio.NombreServicio }} - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">{{ servicio.NombreServicio }}</h1>
+        </div>
+        <a href="{{ url_for('servicio.editar', id=servicio.ServicioID) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Información del Servicio
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-4">Categoría:</dt>
+                    <dd class="col-8">
+                        <span class="badge bg-{{ servicio.clase_categoria }}">
+                            <i class="{{ servicio.icono_categoria }}"></i> {{ servicio.Categoria }}
+                        </span>
+                    </dd>
+                    
+                    <dt class="col-4">Precio:</dt>
+                    <dd class="col-8"><strong class="text-primary fs-4">{{ servicio.precio_formateado }}</strong></dd>
+                    
+                    <dt class="col-4">Estado:</dt>
+                    <dd class="col-8">
+                        {% if servicio.Disponible %}
+                        <span class="badge bg-success">Disponible</span>
+                        {% else %}
+                        <span class="badge bg-secondary">No Disponible</span>
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-4">Descripción:</dt>
+                    <dd class="col-8">{{ servicio.Descripcion or 'Sin descripción' }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>Estadísticas
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-6">
+                        <h2 class="text-primary">{{ servicio.veces_contratado }}</h2>
+                        <p class="text-muted">Veces Vendido</p>
+                    </div>
+                    <div class="col-6">
+                        <h2 class="text-success">{{ servicio.ingreso_total|currency }}</h2>
+                        <p class="text-muted">Ingreso Total</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

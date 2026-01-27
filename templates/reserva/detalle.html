@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Reservación #{{ reservacion.ReservacionID }} - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Reservación #{{ reservacion.ReservacionID }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('reservacion.lista') }}">Reservaciones</a></li>
+                    <li class="breadcrumb-item active">#{{ reservacion.ReservacionID }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <span class="badge bg-{{ reservacion.clase_estado }} fs-6 me-2">
+                <i class="{{ reservacion.icono_estado }}"></i> {{ reservacion.Estado }}
+            </span>
+            {% if reservacion.puede_hacer_checkin %}
+            <form action="{{ url_for('reservacion.checkin', id=reservacion.ReservacionID) }}" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-box-arrow-in-right"></i> Realizar Check-in
+                </button>
+            </form>
+            {% elif reservacion.puede_hacer_checkout %}
+            <form action="{{ url_for('reservacion.checkout', id=reservacion.ReservacionID) }}" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-warning">
+                    <i class="bi bi-box-arrow-right"></i> Realizar Check-out
+                </button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('reservacion.factura', id=reservacion.ReservacionID) }}" class="btn btn-outline-primary" target="_blank">
+                <i class="bi bi-printer"></i> Imprimir Factura
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Información Principal -->
+    <div class="col-lg-8">
+        <!-- Datos de la Reservación -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Información de la Reservación
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Huésped</h6>
+                        <p class="mb-1">
+                            <a href="{{ url_for('huesped.detalle', id=reservacion.HuespedID) }}">
+                                <strong>{{ reservacion.huesped.nombre_completo }}</strong>
+                            </a>
+                        </p>
+                        <p class="mb-1 text-muted">
+                            <i class="bi bi-envelope"></i> {{ reservacion.huesped.Email }}
+                        </p>
+                        {% if reservacion.huesped.Telefono %}
+                        <p class="mb-0 text-muted">
+                            <i class="bi bi-telephone"></i> {{ reservacion.huesped.Telefono }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Habitación</h6>
+                        <p class="mb-1">
+                            <strong>{{ reservacion.habitacion.NumeroHabitacion }}</strong>
+                            - {{ reservacion.habitacion.tipo_habitacion.NombreTipo }}
+                        </p>
+                        <p class="mb-1 text-muted">
+                            <i class="bi bi-layers"></i> Piso {{ reservacion.habitacion.Piso }}
+                            {% if reservacion.habitacion.Vista %}
+                            | <i class="bi bi-eye"></i> Vista: {{ reservacion.habitacion.Vista }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h6 class="text-muted">Check-in</h6>
+                        <p class="mb-0 fs-5">{{ reservacion.FechaCheckIn|date_format }}</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h6 class="text-muted">Check-out</h6>
+                        <p class="mb-0 fs-5">{{ reservacion.FechaCheckOut|date_format }}</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h6 class="text-muted">Noches</h6>
+                        <p class="mb-0 fs-5"><span class="badge bg-secondary">{{ reservacion.numero_noches }}</span></p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h6 class="text-muted">Ocupantes</h6>
+                        <p class="mb-0 fs-5">
+                            {{ reservacion.NumeroAdultos }} adulto(s)
+                            {% if reservacion.NumeroNinos %}+ {{ reservacion.NumeroNinos }} niño(s){% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if reservacion.Notas %}
+                <hr>
+                <h6 class="text-muted">Notas</h6>
+                <p class="mb-0">{{ reservacion.Notas }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Servicios Contratados -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cup-hot me-2"></i>Servicios Contratados</span>
+                {% if reservacion.Estado in ['CheckIn', 'Confirmada'] %}
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAgregarServicio">
+                    <i class="bi bi-plus"></i> Agregar Servicio
+                </button>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if reservacion.servicios_contratados.all() %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unit.</th>
+                                <th>Subtotal</th>
+                                <th>Fecha</th>
+                                {% if reservacion.Estado == 'CheckIn' %}
+                                <th></th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for servicio in reservacion.servicios_contratados.all() %}
+                            <tr>
+                                <td>{{ servicio.servicio.NombreServicio }}</td>
+                                <td>{{ servicio.Cantidad }}</td>
+                                <td>{{ servicio.precio_formateado }}</td>
+                                <td><strong>{{ servicio.subtotal_formateado }}</strong></td>
+                                <td>{{ servicio.FechaConsumo|datetime_format }}</td>
+                                {% if reservacion.Estado == 'CheckIn' %}
+                                <td>
+                                    <form action="{{ url_for('reservacion.eliminar_servicio', id=reservacion.ReservacionID, servicio_id=servicio.ServicioReservacionID) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este servicio?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No hay servicios contratados</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Panel Lateral - Factura -->
+    <div class="col-lg-4">
+        <div class="card sticky-top" style="top: 80px;">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-receipt me-2"></i>Resumen de Cuenta
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-7">Costo Habitación:</dt>
+                    <dd class="col-5 text-end">{{ reservacion.costo_habitacion_formateado }}</dd>
+                    
+                    <dt class="col-7">Servicios:</dt>
+                    <dd class="col-5 text-end">{{ reservacion.costo_servicios_formateado }}</dd>
+                    
+                    <dt class="col-7">Subtotal:</dt>
+                    <dd class="col-5 text-end">{{ (reservacion.costo_habitacion_float + reservacion.costo_servicios_float)|currency }}</dd>
+                    
+                    <dt class="col-7">ITBIS (18%):</dt>
+                    <dd class="col-5 text-end">{{ reservacion.impuestos_formateado }}</dd>
+                </dl>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-5"><strong>TOTAL:</strong></span>
+                    <span class="fs-3 text-primary"><strong>{{ reservacion.total_formateado }}</strong></span>
+                </div>
+                
+                {% if reservacion.MetodoPago %}
+                <hr>
+                <p class="mb-0 text-muted">
+                    <i class="bi bi-credit-card"></i> Método de pago: {{ reservacion.MetodoPago }}
+                </p>
+                {% endif %}
+            </div>
+            
+            {% if reservacion.puede_cancelar %}
+            <div class="card-footer">
+                <form action="{{ url_for('reservacion.cancelar', id=reservacion.ReservacionID) }}" method="POST" onsubmit="return confirm('¿Está seguro de cancelar esta reservación?')">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-x-circle"></i> Cancelar Reservación
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Agregar Servicio -->
+<div class="modal fade" id="modalAgregarServicio" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('reservacion.agregar_servicio', id=reservacion.ReservacionID) }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar Servicio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="servicio_id" class="form-label">Servicio</label>
+                        <select class="form-select" name="servicio_id" required>
+                            <option value="">Seleccione...</option>
+                            {% for servicio in servicios_disponibles %}
+                            <option value="{{ servicio.ServicioID }}">
+                                {{ servicio.NombreServicio }} - {{ servicio.precio_formateado }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" name="cantidad" value="1" min="1" max="99" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notas" class="form-label">Notas</label>
+                        <input type="text" class="form-control" name="notas" placeholder="Observaciones...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Agregar Servicio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tipo.NombreTipo }} - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h3 mb-0">{{ tipo.NombreTipo }}</h1>
+        <a href="{{ url_for('tipo_habitacion.editar', id=tipo.TipoHabitacionID) }}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Información
+            </div>
+            <div class="card-body">
+                <h2 class="text-primary">{{ tipo.precio_formateado }} <small class="text-muted">/noche</small></h2>
+                <p>Capacidad: {{ tipo.CapacidadMaxima }} persona(s)</p>
+                {% if tipo.Descripcion %}
+                <p>{{ tipo.Descripcion }}</p>
+                {% endif %}
+                <hr>
+                <p><strong>Amenidades:</strong></p>
+                {% if tipo.Amenidades %}
+                <div class="row">
+                    {% for amenidad in tipo.amenidades_lista %}
+                    <div class="col-6 mb-2">
+                        <i class="bi bi-check-circle text-success me-1"></i>{{ amenidad }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Sin amenidades registradas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-door-open me-2"></i>Habitaciones de este tipo
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3>{{ tipo.total_habitaciones }}</h3>
+                        <p class="text-muted">Total</p>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success">{{ tipo.habitaciones_disponibles }}</h3>
+                        <p class="text-muted">Disponibles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+# ============================================
+# Sistema de Gestión Hotelera - Dependencias
+# ============================================
+
+# Framework Web
+Flask==3.0.0
+
+# ORM y Base de Datos
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.23
+
+# Driver SQL Server
+pyodbc==5.0.1
+
+# Utilidades
+python-dotenv==1.0.0
+Werkzeug==3.0.1
+
+# Formularios (opcional)
+# Flask-WTF==1.2.1
+# WTForms==3.1.1
+
+# Migraciones (opcional para producción)
+# Flask-Migrate==4.0.5
+
+# Servidor WSGI para producción
+# gunicorn==21.2.0  # Linux
+# waitress==2.1.2   # Windows

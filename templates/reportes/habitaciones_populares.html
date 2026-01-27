@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Habitaciones Populares - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="h3 mb-0">Habitaciones Más Solicitadas</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-award me-2"></i>Top 10 Habitaciones
+    </div>
+    <div class="card-body">
+        {% if habitaciones_top %}
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Habitación</th>
+                    <th>Tipo</th>
+                    <th>Vista</th>
+                    <th class="text-center">Total Reservaciones</th>
+                    <th class="text-end">Ingresos Generados</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i, hab in enumerate(habitaciones_top, 1) %}
+                <tr>
+                    <td>
+                        {% if i <= 3 %}
+                        <span class="badge bg-warning text-dark fs-6">{{ i }}</span>
+                        {% else %}
+                        {{ i }}
+                        {% endif %}
+                    </td>
+                    <td><strong class="fs-5">{{ hab.NumeroHabitacion }}</strong></td>
+                    <td>{{ hab.NombreTipo }}</td>
+                    <td>{{ hab.Vista or '-' }}</td>
+                    <td class="text-center"><span class="badge bg-primary fs-6">{{ hab.total_reservaciones }}</span></td>
+                    <td class="text-end"><strong class="text-success">${{ "%.2f"|format(hab.ingreso_total or 0) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted text-center">No hay datos disponibles</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

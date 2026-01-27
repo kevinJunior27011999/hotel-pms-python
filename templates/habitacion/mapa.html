@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Mapa de Habitaciones - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Mapa de Habitaciones</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('habitacion.lista') }}">Habitaciones</a></li>
+                    <li class="breadcrumb-item active">Mapa</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('habitacion.lista') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-list"></i> Ver Lista
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-grid-3x3-gap me-2"></i>Vista de Habitaciones por Piso
+    </div>
+    <div class="card-body">
+        <!-- Leyenda -->
+        <div class="mb-4">
+            <span class="badge bg-success me-2"><i class="bi bi-circle-fill"></i> Disponible</span>
+            <span class="badge bg-danger me-2"><i class="bi bi-circle-fill"></i> Ocupada</span>
+            <span class="badge bg-warning me-2"><i class="bi bi-circle-fill"></i> Limpieza</span>
+            <span class="badge bg-secondary"><i class="bi bi-circle-fill"></i> Mantenimiento</span>
+        </div>
+        
+        {% for piso, habitaciones in habitaciones_por_piso|dictsort %}
+        <div class="mb-4">
+            <h5 class="border-bottom pb-2">
+                <i class="bi bi-building"></i> Piso {{ piso }}
+            </h5>
+            <div class="row g-2">
+                {% for habitacion in habitaciones %}
+                <div class="col-auto">
+                    <a href="{{ url_for('habitacion.detalle', id=habitacion.HabitacionID) }}" 
+                       class="btn btn-{{ habitacion.clase_estado }} position-relative" 
+                       style="width: 80px; height: 60px;"
+                       title="{{ habitacion.tipo_habitacion.NombreTipo }} - {{ habitacion.Estado }}">
+                        <strong>{{ habitacion.NumeroHabitacion }}</strong>
+                        <br>
+                        <small>{{ habitacion.tipo_habitacion.NombreTipo[:3] }}</small>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-building display-1 text-muted"></i>
+            <p class="text-muted mt-3">No hay habitaciones registradas</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ habitaciones_por_piso.values()|map('selectattr', 'Estado', 'equalto', 'Disponible')|map('list')|map('length')|sum }}</h3>
+                <p class="mb-0">Disponibles</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h3>{{ habitaciones_por_piso.values()|map('selectattr', 'Estado', 'equalto', 'Ocupada')|map('list')|map('length')|sum }}</h3>
+                <p class="mb-0">Ocupadas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning">
+            <div class="card-body text-center">
+                <h3>{{ habitaciones_por_piso.values()|map('selectattr', 'Estado', 'equalto', 'Limpieza')|map('list')|map('length')|sum }}</h3>
+                <p class="mb-0">Limpieza</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-secondary text-white">
+            <div class="card-body text-center">
+                <h3>{{ habitaciones_por_piso.values()|map('selectattr', 'Estado', 'equalto', 'Mantenimiento')|map('list')|map('length')|sum }}</h3>
+                <p class="mb-0">Mantenimiento</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

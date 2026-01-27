@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Huéspedes - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Huéspedes</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item active">Huéspedes</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('huesped.nuevo') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nuevo Huésped
+        </a>
+    </div>
+</div>
+
+<!-- Búsqueda -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="buscar" placeholder="Buscar por nombre, email o documento..." value="{{ busqueda }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Huéspedes -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people me-2"></i>Lista de Huéspedes</span>
+        <span class="badge bg-primary">{{ huespedes|length }} registros</span>
+    </div>
+    <div class="card-body">
+        {% if huespedes %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre Completo</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Documento</th>
+                        <th>País</th>
+                        <th>Reservaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for huesped in huespedes %}
+                    <tr>
+                        <td>{{ huesped.HuespedID }}</td>
+                        <td>
+                            <a href="{{ url_for('huesped.detalle', id=huesped.HuespedID) }}">
+                                <strong>{{ huesped.nombre_completo }}</strong>
+                            </a>
+                        </td>
+                        <td><a href="mailto:{{ huesped.Email }}">{{ huesped.Email }}</a></td>
+                        <td>{{ huesped.Telefono or '-' }}</td>
+                        <td>
+                            <small class="text-muted">{{ huesped.TipoDocumento }}:</small><br>
+                            {{ huesped.DocumentoIdentidad }}
+                        </td>
+                        <td>{{ huesped.Pais }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ huesped.total_reservaciones }}</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('huesped.detalle', id=huesped.HuespedID) }}" class="btn btn-outline-primary" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('huesped.editar', id=huesped.HuespedID) }}" class="btn btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('huesped.eliminar', id=huesped.HuespedID) }}" method="POST" class="d-inline" onsubmit="return confirmarEliminacion('¿Eliminar huésped {{ huesped.nombre_completo }}?')">
+                                    <button type="submit" class="btn btn-outline-danger" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people display-1 text-muted"></i>
+            <p class="text-muted mt-3">No se encontraron huéspedes</p>
+            <a href="{{ url_for('huesped.nuevo') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Registrar Primer Huésped
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

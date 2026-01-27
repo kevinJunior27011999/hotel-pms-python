@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Editar {{ huesped.nombre_completo }} - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Editar Huésped</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('huesped.lista') }}">Huéspedes</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('huesped.detalle', id=huesped.HuespedID) }}">{{ huesped.nombre_completo }}</a></li>
+                    <li class="breadcrumb-item active">Editar</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pencil me-2"></i>Editar Datos del Huésped
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('huesped.editar', id=huesped.HuespedID) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" required maxlength="100" value="{{ huesped.Nombre }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="apellido" class="form-label">Apellido <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="apellido" name="apellido" required maxlength="100" value="{{ huesped.Apellido }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required maxlength="150" value="{{ huesped.Email }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="telefono" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="telefono" name="telefono" maxlength="20" value="{{ huesped.Telefono or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="tipo_documento" class="form-label">Tipo Documento</label>
+                            <select class="form-select" id="tipo_documento" name="tipo_documento">
+                                {% for tipo in tipos_documento %}
+                                <option value="{{ tipo }}" {% if tipo == huesped.TipoDocumento %}selected{% endif %}>{{ tipo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="documento" class="form-label">Número Documento <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="documento" name="documento" required maxlength="50" value="{{ huesped.DocumentoIdentidad }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="fecha_nacimiento" class="form-label">Fecha Nacimiento</label>
+                            <input type="date" class="form-control" id="fecha_nacimiento" name="fecha_nacimiento" value="{{ huesped.FechaNacimiento.isoformat() if huesped.FechaNacimiento else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label">Dirección</label>
+                        <input type="text" class="form-control" id="direccion" name="direccion" maxlength="200" value="{{ huesped.Direccion or '' }}">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="ciudad" class="form-label">Ciudad</label>
+                            <input type="text" class="form-control" id="ciudad" name="ciudad" maxlength="100" value="{{ huesped.Ciudad or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pais" class="form-label">País</label>
+                            <input type="text" class="form-control" id="pais" name="pais" maxlength="100" value="{{ huesped.Pais }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notas" class="form-label">Notas</label>
+                        <textarea class="form-control" id="notas" name="notas" rows="3" maxlength="500">{{ huesped.Notas or '' }}</textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('huesped.detalle', id=huesped.HuespedID) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura #{{ reservacion.ReservacionID }} - {{ hotel_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; padding: 20px; background: white; }
+        .factura { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+        .header h1 { color: #2c3e50; margin-bottom: 5px; }
+        .header p { color: #666; font-size: 14px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .info-box { width: 48%; }
+        .info-box h3 { color: #2c3e50; font-size: 14px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .info-box p { font-size: 13px; margin-bottom: 5px; color: #333; }
+        .factura-numero { text-align: right; }
+        .factura-numero h2 { color: #e74c3c; font-size: 24px; }
+        .factura-numero p { color: #666; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; font-weight: 600; color: #2c3e50; }
+        .text-right { text-align: right; }
+        .totales { margin-top: 20px; }
+        .totales table { width: 300px; margin-left: auto; }
+        .totales td { padding: 8px; }
+        .total-final { font-size: 18px; font-weight: bold; background: #2c3e50; color: white; }
+        .footer { margin-top: 40px; text-align: center; color: #666; font-size: 12px; border-top: 1px solid #ddd; padding-top: 20px; }
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="factura">
+        <div class="header">
+            <h1>{{ hotel_name }}</h1>
+            <p>{{ hotel_phone }} | {{ hotel_email }}</p>
+            <p>Sistema de Gestión Hotelera</p>
+        </div>
+        
+        <div class="info-row">
+            <div class="info-box">
+                <h3>DATOS DEL HUÉSPED</h3>
+                <p><strong>{{ reservacion.huesped.nombre_completo }}</strong></p>
+                <p>{{ reservacion.huesped.TipoDocumento }}: {{ reservacion.huesped.DocumentoIdentidad }}</p>
+                <p>{{ reservacion.huesped.Email }}</p>
+                {% if reservacion.huesped.Telefono %}
+                <p>Tel: {{ reservacion.huesped.Telefono }}</p>
+                {% endif %}
+                {% if reservacion.huesped.Direccion %}
+                <p>{{ reservacion.huesped.Direccion }}</p>
+                {% endif %}
+            </div>
+            <div class="info-box factura-numero">
+                <h2>FACTURA</h2>
+                <p><strong>#{{ reservacion.ReservacionID }}</strong></p>
+                <p>Fecha: {{ now.strftime('%d/%m/%Y') }}</p>
+                <p>Estado: {{ reservacion.Estado }}</p>
+            </div>
+        </div>
+        
+        <div class="info-row">
+            <div class="info-box">
+                <h3>DATOS DE LA RESERVACIÓN</h3>
+                <p>Habitación: <strong>{{ reservacion.habitacion.NumeroHabitacion }}</strong> ({{ reservacion.habitacion.tipo_habitacion.NombreTipo }})</p>
+                <p>Check-in: {{ reservacion.FechaCheckIn.strftime('%d/%m/%Y') }}</p>
+                <p>Check-out: {{ reservacion.FechaCheckOut.strftime('%d/%m/%Y') }}</p>
+                <p>Noches: {{ reservacion.numero_noches }}</p>
+                <p>Ocupantes: {{ reservacion.NumeroAdultos }} adulto(s){% if reservacion.NumeroNinos %}, {{ reservacion.NumeroNinos }} niño(s){% endif %}</p>
+            </div>
+        </div>
+        
+        <h3 style="margin: 20px 0 10px; color: #2c3e50;">DETALLE DE CARGOS</h3>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th>Cantidad</th>
+                    <th class="text-right">Precio Unit.</th>
+                    <th class="text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>Alojamiento - {{ reservacion.habitacion.tipo_habitacion.NombreTipo }}</strong>
+                        <br><small>Hab. {{ reservacion.habitacion.NumeroHabitacion }}</small>
+                    </td>
+                    <td>{{ reservacion.numero_noches }} noche(s)</td>
+                    <td class="text-right">${{ "%.2f"|format(reservacion.costo_habitacion_float / reservacion.numero_noches) }}</td>
+                    <td class="text-right">${{ "%.2f"|format(reservacion.costo_habitacion_float) }}</td>
+                </tr>
+                {% for servicio in reservacion.servicios_contratados.all() %}
+                <tr>
+                    <td>{{ servicio.servicio.NombreServicio }}</td>
+                    <td>{{ servicio.Cantidad }}</td>
+                    <td class="text-right">${{ "%.2f"|format(servicio.PrecioUnitario) }}</td>
+                    <td class="text-right">${{ "%.2f"|format(servicio.Subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="totales">
+            <table>
+                <tr>
+                    <td>Subtotal Alojamiento:</td>
+                    <td class="text-right">${{ "%.2f"|format(reservacion.costo_habitacion_float) }}</td>
+                </tr>
+                <tr>
+                    <td>Subtotal Servicios:</td>
+                    <td class="text-right">${{ "%.2f"|format(reservacion.costo_servicios_float) }}</td>
+                </tr>
+                <tr>
+                    <td>ITBIS (18%):</td>
+                    <td class="text-right">${{ "%.2f"|format(reservacion.impuestos_float) }}</td>
+                </tr>
+                <tr class="total-final">
+                    <td>TOTAL A PAGAR:</td>
+                    <td class="text-right">${{ "%.2f"|format(reservacion.total_float) }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        {% if reservacion.MetodoPago %}
+        <p style="margin-top: 20px;"><strong>Método de Pago:</strong> {{ reservacion.MetodoPago }}</p>
+        {% endif %}
+        
+        <div class="footer">
+            <p>Gracias por su preferencia</p>
+            <p>{{ hotel_name }} - Todos los derechos reservados</p>
+        </div>
+        
+        <div class="no-print" style="text-align: center; margin-top: 30px;">
+            <button onclick="window.print()" style="padding: 10px 30px; font-size: 16px; cursor: pointer;">
+                🖨️ Imprimir Factura
+            </button>
+            <button onclick="window.close()" style="padding: 10px 30px; font-size: 16px; cursor: pointer; margin-left: 10px;">
+                ✖️ Cerrar
+            </button>
+        </div>
+    </div>
+</body>
+</html>

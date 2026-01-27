@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Habitaciones - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Habitaciones</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item active">Habitaciones</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="{{ url_for('habitacion.mapa') }}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-grid-3x3-gap"></i> Ver Mapa
+            </a>
+            <a href="{{ url_for('habitacion.nuevo') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nueva Habitación
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Buscar</label>
+                <input type="text" class="form-control" name="buscar" placeholder="Número de habitación..." value="{{ busqueda }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Estado</label>
+                <select class="form-select" name="estado">
+                    <option value="">Todos</option>
+                    {% for estado in estados %}
+                    <option value="{{ estado }}" {% if filtro_estado == estado %}selected{% endif %}>{{ estado }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tipo</label>
+                <select class="form-select" name="tipo">
+                    <option value="">Todos</option>
+                    {% for tipo in tipos %}
+                    <option value="{{ tipo.TipoHabitacionID }}" {% if filtro_tipo == tipo.TipoHabitacionID|string %}selected{% endif %}>{{ tipo.NombreTipo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Piso</label>
+                <select class="form-select" name="piso">
+                    <option value="">Todos</option>
+                    {% for piso in pisos %}
+                    <option value="{{ piso }}" {% if filtro_piso == piso|string %}selected{% endif %}>Piso {{ piso }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+                <a href="{{ url_for('habitacion.lista') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Habitaciones -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-door-open me-2"></i>Lista de Habitaciones</span>
+        <span class="badge bg-primary">{{ habitaciones|length }} registros</span>
+    </div>
+    <div class="card-body">
+        {% if habitaciones %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Tipo</th>
+                        <th>Piso</th>
+                        <th>Vista</th>
+                        <th>Capacidad</th>
+                        <th>Precio/Noche</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for habitacion in habitaciones %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('habitacion.detalle', id=habitacion.HabitacionID) }}">
+                                <strong>{{ habitacion.NumeroHabitacion }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ habitacion.tipo_habitacion.NombreTipo }}</td>
+                        <td>{{ habitacion.Piso }}</td>
+                        <td>{{ habitacion.Vista or '-' }}</td>
+                        <td>{{ habitacion.capacidad }} personas</td>
+                        <td>{{ habitacion.tipo_habitacion.precio_formateado }}</td>
+                        <td>
+                            <span class="badge bg-{{ habitacion.clase_estado }}">
+                                {{ habitacion.Estado }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('habitacion.detalle', id=habitacion.HabitacionID) }}" class="btn btn-outline-primary" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('habitacion.editar', id=habitacion.HabitacionID) }}" class="btn btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('habitacion.eliminar', id=habitacion.HabitacionID) }}" method="POST" class="d-inline" onsubmit="return confirmarEliminacion('¿Eliminar habitación {{ habitacion.NumeroHabitacion }}?')">
+                                    <button type="submit" class="btn btn-outline-danger" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-door-closed display-1 text-muted"></i>
+            <p class="text-muted mt-3">No se encontraron habitaciones</p>
+            <a href="{{ url_for('habitacion.nuevo') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Crear Primera Habitación
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

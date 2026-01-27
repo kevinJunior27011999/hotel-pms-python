@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Reservaciones - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Reservaciones</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item active">Reservaciones</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{{ url_for('reservacion.crear') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nueva Reservación
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Buscar huésped</label>
+                <input type="text" class="form-control" name="buscar" placeholder="Nombre del huésped..." value="{{ busqueda }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Estado</label>
+                <select class="form-select" name="estado">
+                    <option value="">Todos</option>
+                    {% for estado in estados %}
+                    <option value="{{ estado }}" {% if filtro_estado == estado %}selected{% endif %}>{{ estado }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Fecha desde</label>
+                <input type="date" class="form-control" name="fecha_desde" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Fecha hasta</label>
+                <input type="date" class="form-control" name="fecha_hasta" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+                <a href="{{ url_for('reservacion.lista') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Reservaciones -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-check me-2"></i>Lista de Reservaciones</span>
+        <span class="badge bg-primary">{{ reservaciones|length }} registros</span>
+    </div>
+    <div class="card-body">
+        {% if reservaciones %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Huésped</th>
+                        <th>Habitación</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Noches</th>
+                        <th>Estado</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservacion in reservaciones %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('reservacion.detalle', id=reservacion.ReservacionID) }}">
+                                <strong>#{{ reservacion.ReservacionID }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('huesped.detalle', id=reservacion.HuespedID) }}">
+                                {{ reservacion.huesped.nombre_completo }}
+                            </a>
+                        </td>
+                        <td>
+                            <strong>{{ reservacion.habitacion.NumeroHabitacion }}</strong>
+                            <br><small class="text-muted">{{ reservacion.habitacion.tipo_habitacion.NombreTipo }}</small>
+                        </td>
+                        <td>{{ reservacion.FechaCheckIn|date_format }}</td>
+                        <td>{{ reservacion.FechaCheckOut|date_format }}</td>
+                        <td><span class="badge bg-secondary">{{ reservacion.numero_noches }}</span></td>
+                        <td>
+                            <span class="badge bg-{{ reservacion.clase_estado }}">
+                                <i class="{{ reservacion.icono_estado }}"></i> {{ reservacion.Estado }}
+                            </span>
+                        </td>
+                        <td><strong>{{ reservacion.total_formateado }}</strong></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('reservacion.detalle', id=reservacion.ReservacionID) }}" class="btn btn-outline-primary" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if reservacion.puede_hacer_checkin %}
+                                <form action="{{ url_for('reservacion.checkin', id=reservacion.ReservacionID) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success" title="Check-in">
+                                        <i class="bi bi-box-arrow-in-right"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if reservacion.puede_hacer_checkout %}
+                                <form action="{{ url_for('reservacion.checkout', id=reservacion.ReservacionID) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-warning" title="Check-out">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-x display-1 text-muted"></i>
+            <p class="text-muted mt-3">No se encontraron reservaciones</p>
+            <a href="{{ url_for('reservacion.crear') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Crear Primera Reservación
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

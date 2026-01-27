@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Dashboard</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item active">Inicio</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <span class="text-muted"><i class="bi bi-calendar"></i> {{ fecha_hoy.strftime('%A, %d de %B de %Y') }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Habitaciones Totales</h6>
+                        <h2 class="mb-0">{{ stats.total_habitaciones }}</h2>
+                    </div>
+                    <i class="bi bi-door-closed stat-icon text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Disponibles</h6>
+                        <h2 class="mb-0">{{ stats.habitaciones_disponibles }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle stat-icon text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Ocupadas</h6>
+                        <h2 class="mb-0">{{ stats.habitaciones_ocupadas }}</h2>
+                    </div>
+                    <i class="bi bi-person-fill stat-icon text-danger"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">% Ocupación</h6>
+                        <h2 class="mb-0">{{ stats.porcentaje_ocupacion }}%</h2>
+                    </div>
+                    <i class="bi bi-pie-chart stat-icon text-warning"></i>
+                </div>
+                <div class="progress mt-2" style="height: 5px;">
+                    <div class="progress-bar bg-warning" style="width: {{ stats.porcentaje_ocupacion }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Segunda fila de estadísticas -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Huéspedes Registrados</h6>
+                        <h2 class="mb-0">{{ stats.total_huespedes }}</h2>
+                    </div>
+                    <i class="bi bi-people stat-icon text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Reservaciones Activas</h6>
+                        <h2 class="mb-0">{{ stats.reservaciones_activas }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-check stat-icon text-info"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Check-in Hoy</h6>
+                        <h2 class="mb-0">{{ stats.checkins_hoy }}</h2>
+                    </div>
+                    <i class="bi bi-box-arrow-in-right stat-icon text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-1">Check-out Hoy</h6>
+                        <h2 class="mb-0">{{ stats.checkouts_hoy }}</h2>
+                    </div>
+                    <i class="bi bi-box-arrow-right stat-icon text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Check-ins Pendientes -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-box-arrow-in-right text-success me-2"></i>Check-ins Pendientes Hoy</span>
+                <span class="badge bg-success">{{ checkins_pendientes|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if checkins_pendientes %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Habitación</th>
+                                <th>Huésped</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservacion in checkins_pendientes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ reservacion.habitacion.NumeroHabitacion }}</strong>
+                                    <br><small class="text-muted">{{ reservacion.habitacion.tipo_habitacion.NombreTipo }}</small>
+                                </td>
+                                <td>{{ reservacion.huesped.nombre_completo }}</td>
+                                <td>
+                                    <form action="{{ url_for('reservacion.checkin', id=reservacion.ReservacionID) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="bi bi-check"></i> Check-in
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">
+                    <i class="bi bi-calendar-check"></i> No hay check-ins pendientes para hoy
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Check-outs Pendientes -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-box-arrow-right text-warning me-2"></i>Check-outs Pendientes Hoy</span>
+                <span class="badge bg-warning">{{ checkouts_pendientes|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if checkouts_pendientes %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Habitación</th>
+                                <th>Huésped</th>
+                                <th>Total</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservacion in checkouts_pendientes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ reservacion.habitacion.NumeroHabitacion }}</strong>
+                                </td>
+                                <td>{{ reservacion.huesped.nombre_completo }}</td>
+                                <td>{{ reservacion.total_formateado }}</td>
+                                <td>
+                                    <form action="{{ url_for('reservacion.checkout', id=reservacion.ReservacionID) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-warning btn-sm">
+                                            <i class="bi bi-check"></i> Check-out
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">
+                    <i class="bi bi-calendar-x"></i> No hay check-outs pendientes para hoy
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Últimas Reservaciones -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>Últimas Reservaciones</span>
+                <a href="{{ url_for('reservacion.lista') }}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+            </div>
+            <div class="card-body">
+                {% if ultimas_reservaciones %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Huésped</th>
+                                <th>Habitación</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservacion in ultimas_reservaciones %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('reservacion.detalle', id=reservacion.ReservacionID) }}">
+                                        #{{ reservacion.ReservacionID }}
+                                    </a>
+                                </td>
+                                <td>{{ reservacion.huesped.nombre_completo }}</td>
+                                <td>{{ reservacion.habitacion.NumeroHabitacion }}</td>
+                                <td>{{ reservacion.FechaCheckIn|date_format }}</td>
+                                <td>{{ reservacion.FechaCheckOut|date_format }}</td>
+                                <td>
+                                    <span class="badge bg-{{ reservacion.clase_estado }}">
+                                        <i class="{{ reservacion.icono_estado }}"></i> {{ reservacion.Estado }}
+                                    </span>
+                                </td>
+                                <td>{{ reservacion.total_formateado }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No hay reservaciones registradas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones Rápidas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning me-2"></i>Acciones Rápidas
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('reservacion.crear') }}" class="btn btn-primary w-100 py-3">
+                            <i class="bi bi-plus-circle d-block fs-3"></i>
+                            Nueva Reservación
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('huesped.nuevo') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-person-plus d-block fs-3"></i>
+                            Nuevo Huésped
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('habitacion.mapa') }}" class="btn btn-outline-secondary w-100 py-3">
+                            <i class="bi bi-grid-3x3-gap d-block fs-3"></i>
+                            Mapa de Habitaciones
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('reporte.dashboard') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-graph-up d-block fs-3"></i>
+                            Ver Reportes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

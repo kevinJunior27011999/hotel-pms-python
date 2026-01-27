@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ huesped.nombre_completo }} - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">{{ huesped.nombre_completo }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('huesped.lista') }}">Huéspedes</a></li>
+                    <li class="breadcrumb-item active">{{ huesped.nombre_completo }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="{{ url_for('huesped.editar', id=huesped.HuespedID) }}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a href="{{ url_for('reservacion.crear') }}?huesped_id={{ huesped.HuespedID }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nueva Reservación
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Información del Huésped -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person me-2"></i>Información Personal
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="display-1 text-muted">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h4 class="mt-2">{{ huesped.nombre_completo }}</h4>
+                    <span class="badge bg-{{ 'success' if huesped.Activo else 'secondary' }}">
+                        {{ 'Activo' if huesped.Activo else 'Inactivo' }}
+                    </span>
+                </div>
+                
+                <hr>
+                
+                <dl class="row mb-0">
+                    <dt class="col-5">Email:</dt>
+                    <dd class="col-7"><a href="mailto:{{ huesped.Email }}">{{ huesped.Email }}</a></dd>
+                    
+                    <dt class="col-5">Teléfono:</dt>
+                    <dd class="col-7">{{ huesped.Telefono or 'No registrado' }}</dd>
+                    
+                    <dt class="col-5">{{ huesped.TipoDocumento }}:</dt>
+                    <dd class="col-7">{{ huesped.DocumentoIdentidad }}</dd>
+                    
+                    {% if huesped.FechaNacimiento %}
+                    <dt class="col-5">Nacimiento:</dt>
+                    <dd class="col-7">{{ huesped.FechaNacimiento|date_format }} ({{ huesped.edad }} años)</dd>
+                    {% endif %}
+                    
+                    <dt class="col-5">Dirección:</dt>
+                    <dd class="col-7">{{ huesped.Direccion or '-' }}</dd>
+                    
+                    <dt class="col-5">Ciudad:</dt>
+                    <dd class="col-7">{{ huesped.Ciudad or '-' }}</dd>
+                    
+                    <dt class="col-5">País:</dt>
+                    <dd class="col-7">{{ huesped.Pais }}</dd>
+                    
+                    <dt class="col-5">Registrado:</dt>
+                    <dd class="col-7">{{ huesped.FechaRegistro|datetime_format }}</dd>
+                </dl>
+                
+                {% if huesped.Notas %}
+                <hr>
+                <h6><i class="bi bi-sticky"></i> Notas</h6>
+                <p class="text-muted mb-0">{{ huesped.Notas }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Estadísticas -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>Estadísticas
+            </div>
+            <div class="card-body text-center">
+                <div class="row">
+                    <div class="col-6">
+                        <h2 class="text-primary">{{ huesped.total_reservaciones }}</h2>
+                        <small class="text-muted">Reservaciones</small>
+                    </div>
+                    <div class="col-6">
+                        <h2 class="text-success">{{ huesped.reservaciones_activas|length }}</h2>
+                        <small class="text-muted">Activas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Historial de Reservaciones -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-check me-2"></i>Historial de Reservaciones</span>
+            </div>
+            <div class="card-body">
+                {% if huesped.reservaciones.all() %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Habitación</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservacion in huesped.reservaciones.order_by(reservacion.FechaCheckIn.desc()).limit(10).all() %}
+                            <tr>
+                                <td>#{{ reservacion.ReservacionID }}</td>
+                                <td>
+                                    {{ reservacion.habitacion.NumeroHabitacion }}
+                                    <br><small class="text-muted">{{ reservacion.habitacion.tipo_habitacion.NombreTipo }}</small>
+                                </td>
+                                <td>{{ reservacion.FechaCheckIn|date_format }}</td>
+                                <td>{{ reservacion.FechaCheckOut|date_format }}</td>
+                                <td>
+                                    <span class="badge bg-{{ reservacion.clase_estado }}">
+                                        {{ reservacion.Estado }}
+                                    </span>
+                                </td>
+                                <td>{{ reservacion.total_formateado }}</td>
+                                <td>
+                                    <a href="{{ url_for('reservacion.detalle', id=reservacion.ReservacionID) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x display-1 text-muted"></i>
+                    <p class="text-muted mt-3">Este huésped no tiene reservaciones</p>
+                    <a href="{{ url_for('reservacion.crear') }}?huesped_id={{ huesped.HuespedID }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Crear Primera Reservación
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

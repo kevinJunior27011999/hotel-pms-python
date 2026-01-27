@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Reservación - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Nueva Reservación</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('reservacion.lista') }}">Reservaciones</a></li>
+                    <li class="breadcrumb-item active">Nueva</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-plus me-2"></i>Datos de la Reservación
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('reservacion.crear') }}" id="formReservacion">
+                    <!-- Huésped -->
+                    <div class="mb-4">
+                        <label for="huesped_id" class="form-label">Huésped <span class="text-danger">*</span></label>
+                        <select class="form-select" id="huesped_id" name="huesped_id" required>
+                            <option value="">Seleccione un huésped...</option>
+                            {% for huesped in huespedes %}
+                            <option value="{{ huesped.HuespedID }}">
+                                {{ huesped.nombre_completo }} - {{ huesped.Email }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            ¿Huésped nuevo? <a href="{{ url_for('huesped.nuevo') }}" target="_blank">Registrar aquí</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Habitación -->
+                    <div class="mb-4">
+                        <label for="habitacion_id" class="form-label">Habitación <span class="text-danger">*</span></label>
+                        <select class="form-select" id="habitacion_id" name="habitacion_id" required>
+                            <option value="">Seleccione una habitación...</option>
+                            {% for habitacion in habitaciones %}
+                            <option value="{{ habitacion.HabitacionID }}" 
+                                    data-precio="{{ habitacion.precio_base }}"
+                                    data-capacidad="{{ habitacion.capacidad }}">
+                                {{ habitacion.NumeroHabitacion }} - {{ habitacion.tipo_habitacion.NombreTipo }} 
+                                ({{ habitacion.tipo_habitacion.precio_formateado }}/noche) 
+                                - Capacidad: {{ habitacion.capacidad }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Fechas -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="fecha_checkin" class="form-label">Fecha Check-in <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="fecha_checkin" name="fecha_checkin" 
+                                   required min="{{ fecha_minima }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fecha_checkout" class="form-label">Fecha Check-out <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="fecha_checkout" name="fecha_checkout" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Ocupantes -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="num_adultos" class="form-label">Adultos <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="num_adultos" name="num_adultos" 
+                                   value="1" min="1" max="10" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="num_ninos" class="form-label">Niños</label>
+                            <input type="number" class="form-control" id="num_ninos" name="num_ninos" 
+                                   value="0" min="0" max="10">
+                        </div>
+                    </div>
+                    
+                    <!-- Método de Pago -->
+                    <div class="mb-4">
+                        <label for="metodo_pago" class="form-label">Método de Pago</label>
+                        <select class="form-select" id="metodo_pago" name="metodo_pago">
+                            <option value="">Seleccione...</option>
+                            {% for metodo in metodos_pago %}
+                            <option value="{{ metodo }}">{{ metodo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Notas -->
+                    <div class="mb-4">
+                        <label for="notas" class="form-label">Notas / Solicitudes Especiales</label>
+                        <textarea class="form-control" id="notas" name="notas" rows="3" 
+                                  placeholder="Preferencias, solicitudes especiales, etc."></textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('reservacion.lista') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Crear Reservación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resumen -->
+    <div class="col-lg-4">
+        <div class="card sticky-top" style="top: 80px;">
+            <div class="card-header">
+                <i class="bi bi-calculator me-2"></i>Resumen de Reservación
+            </div>
+            <div class="card-body">
+                <div id="resumenReservacion">
+                    <p class="text-muted text-center">
+                        <i class="bi bi-info-circle"></i><br>
+                        Complete los datos para ver el resumen
+                    </p>
+                </div>
+                
+                <div id="resumenDetalle" style="display: none;">
+                    <dl class="row mb-0">
+                        <dt class="col-6">Habitación:</dt>
+                        <dd class="col-6" id="resHabitacion">-</dd>
+                        
+                        <dt class="col-6">Check-in:</dt>
+                        <dd class="col-6" id="resCheckin">-</dd>
+                        
+                        <dt class="col-6">Check-out:</dt>
+                        <dd class="col-6" id="resCheckout">-</dd>
+                        
+                        <dt class="col-6">Noches:</dt>
+                        <dd class="col-6" id="resNoches">-</dd>
+                        
+                        <dt class="col-6">Ocupantes:</dt>
+                        <dd class="col-6" id="resOcupantes">-</dd>
+                    </dl>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <span>Precio/noche:</span>
+                        <span id="resPrecioNoche">$0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal:</span>
+                        <span id="resSubtotal">$0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>ITBIS (18%):</span>
+                        <span id="resImpuesto">$0.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total Estimado:</strong>
+                        <strong class="text-primary fs-4" id="resTotal">$0.00</strong>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3 mb-0" id="alertaTarifas" style="display: none;">
+                        <small><i class="bi bi-info-circle"></i> El precio final puede variar según tarifas estacionales aplicables.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const habitacionSelect = document.getElementById('habitacion_id');
+    const fechaCheckin = document.getElementById('fecha_checkin');
+    const fechaCheckout = document.getElementById('fecha_checkout');
+    const numAdultos = document.getElementById('num_adultos');
+    const numNinos = document.getElementById('num_ninos');
+    
+    function calcularResumen() {
+        const habitacion = habitacionSelect.options[habitacionSelect.selectedIndex];
+        const checkin = fechaCheckin.value;
+        const checkout = fechaCheckout.value;
+        
+        if (!habitacionSelect.value || !checkin || !checkout) {
+            document.getElementById('resumenReservacion').style.display = 'block';
+            document.getElementById('resumenDetalle').style.display = 'none';
+            return;
+        }
+        
+        // Calcular noches
+        const fechaIn = new Date(checkin);
+        const fechaOut = new Date(checkout);
+        const noches = Math.ceil((fechaOut - fechaIn) / (1000 * 60 * 60 * 24));
+        
+        if (noches <= 0) {
+            document.getElementById('resumenReservacion').style.display = 'block';
+            document.getElementById('resumenDetalle').style.display = 'none';
+            return;
+        }
+        
+        // Mostrar resumen
+        document.getElementById('resumenReservacion').style.display = 'none';
+        document.getElementById('resumenDetalle').style.display = 'block';
+        
+        const precioNoche = parseFloat(habitacion.dataset.precio);
+        const subtotal = precioNoche * noches;
+        const impuesto = subtotal * 0.18;
+        const total = subtotal + impuesto;
+        
+        document.getElementById('resHabitacion').textContent = habitacion.text.split(' - ')[0];
+        document.getElementById('resCheckin').textContent = checkin;
+        document.getElementById('resCheckout').textContent = checkout;
+        document.getElementById('resNoches').textContent = noches;
+        document.getElementById('resOcupantes').textContent = 
+            parseInt(numAdultos.value) + parseInt(numNinos.value || 0);
+        document.getElementById('resPrecioNoche').textContent = '$' + precioNoche.toFixed(2);
+        document.getElementById('resSubtotal').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('resImpuesto').textContent = '$' + impuesto.toFixed(2);
+        document.getElementById('resTotal').textContent = '$' + total.toFixed(2);
+        document.getElementById('alertaTarifas').style.display = 'block';
+    }
+    
+    // Event listeners
+    habitacionSelect.addEventListener('change', calcularResumen);
+    fechaCheckin.addEventListener('change', function() {
+        // Establecer mínimo para checkout
+        if (this.value) {
+            const nextDay = new Date(this.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            fechaCheckout.min = nextDay.toISOString().split('T')[0];
+        }
+        calcularResumen();
+    });
+    fechaCheckout.addEventListener('change', calcularResumen);
+    numAdultos.addEventListener('change', calcularResumen);
+    numNinos.addEventListener('change', calcularResumen);
+});
+</script>
+{% endblock %}

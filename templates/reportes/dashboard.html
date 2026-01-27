@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Reportes - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 mb-0">Dashboard de Reportes</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('home.index') }}">Inicio</a></li>
+                    <li class="breadcrumb-item active">Reportes</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- Métricas del Mes -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-check display-4 text-primary mb-2"></i>
+                <h6 class="text-muted">Reservaciones del Mes</h6>
+                <h2>{{ reservaciones_mes }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-cash-stack display-4 text-success mb-2"></i>
+                <h6 class="text-muted">Ingresos del Mes</h6>
+                <h2>${{ "%.2f"|format(ingresos_mes) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-pie-chart display-4 text-warning mb-2"></i>
+                <h6 class="text-muted">Tasa de Ocupación</h6>
+                <h2>{{ tasa_ocupacion }}%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-door-open display-4 text-info mb-2"></i>
+                <h6 class="text-muted">Movimientos Hoy</h6>
+                <h2>{{ checkins_hoy + checkouts_hoy }}</h2>
+                <small class="text-muted">{{ checkins_hoy }} in / {{ checkouts_hoy }} out</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enlaces a Reportes -->
+<div class="row">
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-building display-4 text-primary mb-3"></i>
+                <h5>Ocupación por Tipo</h5>
+                <p class="text-muted">Análisis de ocupación por tipo de habitación en un período</p>
+                <a href="{{ url_for('reporte.ocupacion') }}" class="btn btn-primary">Ver Reporte</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up display-4 text-success mb-3"></i>
+                <h5>Ingresos</h5>
+                <p class="text-muted">Desglose de ingresos por habitaciones y servicios</p>
+                <a href="{{ url_for('reporte.ingresos') }}" class="btn btn-success">Ver Reporte</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-trophy display-4 text-warning mb-3"></i>
+                <h5>Servicios Top</h5>
+                <p class="text-muted">Servicios más contratados y sus ingresos</p>
+                <a href="{{ url_for('reporte.servicios_mas_vendidos') }}" class="btn btn-warning">Ver Reporte</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people display-4 text-info mb-3"></i>
+                <h5>Huéspedes Frecuentes</h5>
+                <p class="text-muted">Clientes con más reservaciones y gastos</p>
+                <a href="{{ url_for('reporte.huespedes_frecuentes') }}" class="btn btn-info">Ver Reporte</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-star display-4 text-danger mb-3"></i>
+                <h5>Habitaciones Populares</h5>
+                <p class="text-muted">Habitaciones más solicitadas</p>
+                <a href="{{ url_for('reporte.habitaciones_populares') }}" class="btn btn-danger">Ver Reporte</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

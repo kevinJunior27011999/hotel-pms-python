@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Reservación #{{ reservacion.ReservacionID }} - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="h3 mb-0">Editar Reservación #{{ reservacion.ReservacionID }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pencil me-2"></i>Modificar Datos de la Reservación
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('reservacion.editar', id=reservacion.ReservacionID) }}">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Huésped:</strong> {{ reservacion.huesped.nombre_completo }}
+                        <br><small class="text-muted">El huésped no puede modificarse. Para cambiarlo, cancele esta reservación y cree una nueva.</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="habitacion_id" class="form-label">Habitación <span class="text-danger">*</span></label>
+                        <select class="form-select" id="habitacion_id" name="habitacion_id" required>
+                            {% for habitacion in habitaciones %}
+                            <option value="{{ habitacion.HabitacionID }}" 
+                                    {% if habitacion.HabitacionID == reservacion.HabitacionID %}selected{% endif %}>
+                                {{ habitacion.NumeroHabitacion }} - {{ habitacion.tipo_habitacion.NombreTipo }} 
+                                ({{ habitacion.tipo_habitacion.precio_formateado }}/noche)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="fecha_checkin" class="form-label">Fecha Check-in <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="fecha_checkin" name="fecha_checkin" 
+                                   required value="{{ reservacion.FechaCheckIn.isoformat() }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fecha_checkout" class="form-label">Fecha Check-out <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="fecha_checkout" name="fecha_checkout" 
+                                   required value="{{ reservacion.FechaCheckOut.isoformat() }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="num_adultos" class="form-label">Adultos <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="num_adultos" name="num_adultos" 
+                                   value="{{ reservacion.NumeroAdultos }}" min="1" max="10" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="num_ninos" class="form-label">Niños</label>
+                            <input type="number" class="form-control" id="num_ninos" name="num_ninos" 
+                                   value="{{ reservacion.NumeroNinos or 0 }}" min="0" max="10">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="metodo_pago" class="form-label">Método de Pago</label>
+                        <select class="form-select" id="metodo_pago" name="metodo_pago">
+                            <option value="">Seleccione...</option>
+                            {% for metodo in metodos_pago %}
+                            <option value="{{ metodo }}" {% if metodo == reservacion.MetodoPago %}selected{% endif %}>{{ metodo }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="notas" class="form-label">Notas</label>
+                        <textarea class="form-control" id="notas" name="notas" rows="3">{{ reservacion.Notas or '' }}</textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('reservacion.detalle', id=reservacion.ReservacionID) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Resumen Actual
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-6">Costo Actual:</dt>
+                    <dd class="col-6 text-end">{{ reservacion.costo_habitacion_formateado }}</dd>
+                    
+                    <dt class="col-6">Servicios:</dt>
+                    <dd class="col-6 text-end">{{ reservacion.costo_servicios_formateado }}</dd>
+                    
+                    <dt class="col-6">ITBIS:</dt>
+                    <dd class="col-6 text-end">{{ reservacion.impuestos_formateado }}</dd>
+                </dl>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <strong>Total:</strong>
+                    <strong class="text-primary fs-4">{{ reservacion.total_formateado }}</strong>
+                </div>
+                <small class="text-muted">* El precio se recalculará al guardar</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

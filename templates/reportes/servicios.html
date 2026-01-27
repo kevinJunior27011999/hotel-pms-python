@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Servicios Más Vendidos - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="h3 mb-0">Servicios Más Vendidos</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Fecha Inicio</label>
+                <input type="date" class="form-control" name="fecha_inicio" value="{{ fecha_inicio }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Fecha Fin</label>
+                <input type="date" class="form-control" name="fecha_fin" value="{{ fecha_fin }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-filter"></i> Aplicar Filtro
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-trophy me-2"></i>Top 15 Servicios
+            </div>
+            <div class="card-body">
+                {% if servicios_top %}
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Servicio</th>
+                            <th>Categoría</th>
+                            <th class="text-center">Veces</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Ingresos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i, servicio in enumerate(servicios_top, 1) %}
+                        <tr>
+                            <td>
+                                {% if i <= 3 %}
+                                <span class="badge bg-warning text-dark">{{ i }}</span>
+                                {% else %}
+                                {{ i }}
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ servicio.NombreServicio }}</strong></td>
+                            <td><span class="badge bg-secondary">{{ servicio.Categoria }}</span></td>
+                            <td class="text-center">{{ servicio.veces_vendido }}</td>
+                            <td class="text-center">{{ servicio.cantidad_total }}</td>
+                            <td class="text-end"><strong>${{ "%.2f"|format(servicio.ingreso_total or 0) }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center">No hay datos para el período seleccionado</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>Por Categoría
+            </div>
+            <div class="card-body">
+                {% if servicios_por_categoria %}
+                {% for item in servicios_por_categoria %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>{{ item.Categoria }}</span>
+                    <span class="badge bg-primary">${{ "%.0f"|format(item.ingreso_total or 0) }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">Sin datos</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
