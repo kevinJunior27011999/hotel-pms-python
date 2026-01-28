@@ -1,6 +1,6 @@
-# ============================================
-# Sistema de Gestión Hotelera - Dependencias
-# ============================================
+
+# Sistema de Gestión Hotelera - Requerimientos
+
 
 # Framework Web
 Flask==3.0.0
@@ -8,9 +8,6 @@ Flask==3.0.0
 # ORM y Base de Datos
 Flask-SQLAlchemy==3.1.1
 SQLAlchemy==2.0.23
-
-# Driver SQL Server
-pyodbc==5.0.1
 
 # Utilidades
 python-dotenv==1.0.0
