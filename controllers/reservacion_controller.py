@@ -95,10 +95,12 @@ def crear():
             )
             
             # Calcular costos (incluye tarifas estacionales)
+            reservacion.habitacion = habitacion
             reservacion.calcular_totales()
             
             db.session.add(reservacion)
             db.session.commit()
+            db.session.refresh(reservacion)
             
             flash(f'Reservación #{reservacion.ReservacionID} creada exitosamente. '
                   f'Total: {reservacion.total_formateado}', 'success')

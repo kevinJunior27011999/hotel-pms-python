@@ -1,0 +1,25 @@
+# Entorno virtual
+venv/
+.env
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Bases de datos locales
+*.db
+*.sqlite3
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Carpeta de instancias locales (Flask)
+instance/
+
+# Logs
+*.log
+
+# Archivos de prueba o temporales
+*.tmp

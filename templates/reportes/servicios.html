@@ -47,15 +47,16 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for i, servicio in enumerate(servicios_top, 1) %}
+                        {% for servicio in servicios_top %}
                         <tr>
                             <td>
-                                {% if i <= 3 %}
-                                <span class="badge bg-warning text-dark">{{ i }}</span>
+                                {% if loop.index <= 3 %}
+                                <span class="badge bg-warning text-dark">{{ loop.index }}</span>
                                 {% else %}
-                                {{ i }}
+                                {{ loop.index }}
                                 {% endif %}
                             </td>
+
                             <td><strong>{{ servicio.NombreServicio }}</strong></td>
                             <td><span class="badge bg-secondary">{{ servicio.Categoria }}</span></td>
                             <td class="text-center">{{ servicio.veces_vendido }}</td>

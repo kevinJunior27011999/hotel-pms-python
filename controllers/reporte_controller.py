@@ -90,15 +90,19 @@ def ocupacion():
     ).all()
     
     # Calcular totales
+  
     total_reservaciones = sum(r.total_reservaciones for r in ocupacion_por_tipo)
     total_ingresos = sum(float(r.ingresos_habitacion or 0) for r in ocupacion_por_tipo)
-    
-    return render_template('reportes/ocupacion.html',
-                           ocupacion_por_tipo=ocupacion_por_tipo,
-                           total_reservaciones=total_reservaciones,
-                           total_ingresos=total_ingresos,
-                           fecha_inicio=fecha_inicio,
-                           fecha_fin=fecha_fin)
+
+    return render_template(
+    'reportes/ocupacion.html',
+    ocupacion_por_tipo=ocupacion_por_tipo,
+    total_reservaciones=total_reservaciones,
+    total_ingresos=total_ingresos,
+    fecha_inicio=fecha_inicio,
+    fecha_fin=fecha_fin
+)
+
 
 #Ingresos por tipo de habitación y servicios
 @reporte_bp.route('/ingresos')

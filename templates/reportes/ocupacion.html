@@ -87,7 +87,7 @@
                         </td>
                         <td class="text-end">${{ "%.2f"|format(item.ingresos_habitacion or 0) }}</td>
                         <td class="text-end">
-                            {% set porcentaje = (item.ingresos_habitacion or 0) / total_ingresos * 100 if total_ingresos > 0 else 0 %}
+                            {% set porcentaje = (item.ingresos_habitacion|float or 0) / (total_ingresos|float) * 100 if total_ingresos > 0 else 0 %}
                             <div class="progress" style="height: 20px;">
                                 <div class="progress-bar" style="width: {{ porcentaje }}%;">
                                     {{ "%.1f"|format(porcentaje) }}%

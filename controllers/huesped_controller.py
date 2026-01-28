@@ -1,7 +1,7 @@
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from database import db
-from models import Huesped
+from models import Huesped, Reservacion
 
 # Blueprint
 huesped_bp = Blueprint('huesped', __name__, url_prefix='/huespedes')
@@ -66,8 +66,16 @@ def detalle(id):
     if not huesped:
         flash('Huésped no encontrado.', 'warning')
         return redirect(url_for('huesped.lista'))
-    
-    return render_template('huesped/detalle.html', huesped=huesped)
+
+    # Obtendremos las últimas 10 reservaciones
+    reservaciones = huesped.reservaciones.order_by(Reservacion.FechaCheckIn.desc()).limit(10).all()
+
+    return render_template(
+        'huesped/detalle.html',
+        huesped=huesped,
+        reservaciones=reservaciones  
+    )
+
 
 #Editar huesped
 @huesped_bp.route('/<int:id>/editar', methods=['GET', 'POST'])

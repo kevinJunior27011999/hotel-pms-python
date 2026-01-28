@@ -124,7 +124,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for reservacion in huesped.reservaciones.order_by(reservacion.FechaCheckIn.desc()).limit(10).all() %}
+                            {% for reservacion in reservaciones %}
                             <tr>
                                 <td>#{{ reservacion.ReservacionID }}</td>
                                 <td>
